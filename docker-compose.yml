@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mariadb:10.6
+    container_name: meishituijian-mysql
+    platform: linux/arm64
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: meishituijian
+    volumes:
+      - ./db.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: always
+    networks:
+      - meishituijian-network
+
+  tomcat:
+    image: tomcat:8.5-jdk8
+    container_name: meishituijian-tomcat
+    platform: linux/arm64
+    volumes:
+      - ./meishituijian/target/meishituijian.war:/usr/local/tomcat/webapps/meishituijian.war
+    depends_on:
+      - mysql
+    environment:
+      - JAVA_OPTS=-Djava.security.egd=file:/dev/./urandom
+    restart: always
+    networks:
+      - meishituijian-network
+
+  caddy:
+    image: caddy:alpine
+    container_name: meishituijian-caddy
+    platform: linux/arm64
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - tomcat
+    restart: always
+    networks:
+      - meishituijian-network
+
+volumes:
+  mysql-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  meishituijian-network:
+    driver: bridge

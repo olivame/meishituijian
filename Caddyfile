@@ -1,0 +1,10 @@
+food.olivame.xyz {
+    # 根路径重定向到应用路径
+    redir / /meishituijian/
+    
+    # 反向代理到Tomcat
+    reverse_proxy meishituijian-tomcat:8080
+    
+    # 启用gzip压缩
+    encode gzip
+}
